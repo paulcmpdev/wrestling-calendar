@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a3a5c">
+  <meta name="robots" content="noindex">
+  <title>Family Attendance — Wrestling Schedule</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤼</text></svg>">
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --border: #e4e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #1a3a5c;
+      --accent-light: #e8f0f9;
+      --going-bg: #dcfce7;
+      --going-fg: #166534;
+      --not-decided-bg: #fef9c3;
+      --not-decided-fg: #854d0e;
+      --not-going-bg: #fee2e2;
+      --not-going-fg: #991b1b;
+      --cmp: #1d4ed8;
+      --cmp-bg: #eff6ff;
+      --ptc: #15803d;
+      --ptc-bg: #f0fdf4;
+      --both: #7c3aed;
+      --both-bg: #f5f3ff;
+      --error-bg: #fee2e2;
+      --error-fg: #991b1b;
+      --error-border: #fca5a5;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 20px 20px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    }
+    .header-inner { max-width: 540px; margin: 0 auto; }
+    header h1 { font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
+    header p  { font-size: 13px; color: rgba(255,255,255,.75); margin-top: 2px; }
+
+    main { max-width: 540px; margin: 0 auto; padding: 16px 12px 40px; }
+
+    /* ── Access key panel ── */
+    .key-panel {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .key-panel h2 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .key-panel p.hint { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .field input {
+      font-size: 15px; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-family: inherit; color: var(--text);
+      min-height: 44px;
+    }
+    .key-panel button, .key-panel .status-line { width: 100%; }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 9px; padding: 12px 16px; font-size: 15px; font-weight: 600;
+      cursor: pointer; min-height: 44px;
+    }
+    .status-line { font-size: 12.5px; color: var(--muted); margin-top: 8px; min-height: 1em; }
+    .status-line.locked { color: var(--not-decided-fg); font-weight: 600; }
+    .status-line.unlocked { color: var(--going-fg); font-weight: 600; }
+
+    /* ── Error banner (durable, dismissible, not auto-hidden) ── */
+    .error-banner {
+      background: var(--error-bg); color: var(--error-fg);
+      border: 1.5px solid var(--error-border); border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 14px;
+      display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.5;
+    }
+    .error-banner[hidden] { display: none; }
+    .error-banner button {
+      margin-left: auto; background: none; border: none; color: var(--error-fg);
+      font-weight: 700; cursor: pointer; font-size: 13px; padding: 4px 8px;
+      min-height: 32px;
+    }
+
+    .disclosure {
+      font-size: 12.5px; color: var(--muted); background: #f8fafc;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.5;
+    }
+
+    /* ── Filter ── */
+    fieldset.filter-group {
+      border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 14px; background: var(--card);
+    }
+    fieldset.filter-group legend {
+      font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 0 4px;
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .filter-options { display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap; }
+    .filter-options label {
+      display: flex; align-items: center; gap: 6px; font-size: 14px; min-height: 32px;
+    }
+    .filter-options input[type="radio"] { width: 18px; height: 18px; }
+
+    .count-line { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+
+    /* ── Event cards ── */
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      border: 1.5px solid var(--border); padding: 16px; margin-bottom: 10px;
+    }
+    .card-top { display: flex; align-items: flex-start; gap: 12px; }
+    .date-block {
+      min-width: 52px; text-align: center; background: var(--accent-light);
+      border-radius: 10px; padding: 6px 8px; flex-shrink: 0;
+    }
+    .date-block .month { font-size: 10px; font-weight: 700; text-transform: uppercase;
+                          letter-spacing: .06em; color: var(--accent); line-height: 1; }
+    .date-block .day-num { font-size: 26px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .date-block .weekday { font-size: 9px; color: var(--muted); line-height: 1.2; margin-top: 1px; }
+
+    .card-info { flex: 1; min-width: 0; }
+    .card-name { font-size: 16.5px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+    .card-venue { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .chip {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .05em; border-radius: 20px; padding: 2px 8px;
+    }
+    .chip.club-cmp   { background: var(--cmp-bg);   color: var(--cmp); }
+    .chip.club-ptc   { background: var(--ptc-bg);   color: var(--ptc); }
+    .chip.club-both  { background: var(--both-bg);  color: var(--both); }
+
+    /* ── Family status control ── */
+    .family-status {
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+    }
+    .family-status label {
+      display: block; font-size: 11.5px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px;
+    }
+    .family-status select {
+      width: 100%; font-size: 15px; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 9px; font-family: inherit; min-height: 44px; font-weight: 600;
+    }
+    .family-status select.going       { background: var(--going-bg);       color: var(--going-fg); }
+    .family-status select.not_decided { background: var(--not-decided-bg); color: var(--not-decided-fg); }
+    .family-status select.not_going   { background: var(--not-going-bg);   color: var(--not-going-fg); }
+    .family-readout {
+      font-size: 15px; font-weight: 600; padding: 10px 12px; border-radius: 9px;
+    }
+    .family-readout.going       { background: var(--going-bg);       color: var(--going-fg); }
+    .family-readout.not_decided { background: var(--not-decided-bg); color: var(--not-decided-fg); }
+    .family-readout.not_going   { background: var(--not-going-bg);   color: var(--not-going-fg); }
+    .family-locked {
+      font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px;
+    }
+    .family-saving { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 1em; }
+
+    .empty-state {
+      text-align: center; font-size: 13.5px; color: var(--muted); padding: 24px 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>🤼 Family Attendance</h1>
+      <p>Private — not shown on the public schedule</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="error-banner" id="error-banner" role="alert" aria-live="assertive" hidden>
+      <span id="error-text"></span>
+      <button type="button" id="error-dismiss" aria-label="Dismiss error">Dismiss</button>
+    </div>
+
+    <section class="key-panel">
+      <h2 id="key-panel-heading">Family access key</h2>
+      <p class="hint">Enter the family access key to view attendance status. Paul's admin key also unlocks editing. The key is only kept in memory for this page load — it is never saved to this device.</p>
+      <form id="key-form" aria-labelledby="key-panel-heading">
+        <div class="field">
+          <label for="family-key-input">Access key</label>
+          <input type="password" id="family-key-input" name="familyKey" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn-primary">Unlock attendance status</button>
+      </form>
+      <p class="status-line" id="key-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="disclosure" id="source-disclosure" hidden></div>
+
+    <fieldset class="filter-group">
+      <legend>Filter tournaments</legend>
+      <div class="filter-options">
+        <label><input type="radio" name="filter" value="all" checked> All tournaments</label>
+        <label><input type="radio" name="filter" value="going"> Going only</label>
+      </div>
+    </fieldset>
+
+    <p class="count-line" id="count-line" aria-live="polite"></p>
+
+    <div id="feed"></div>
+  </main>
+
+  <script src="events.js"></script>
+  <script>
+    'use strict';
+
+    // In-memory only — never written to localStorage/sessionStorage/cookies,
+    // and never embedded in a URL. Cleared on reload by design.
+    let familyKey = '';
+    let unlocked = false;
+    let currentFilter = 'all';
+    let mergedEvents = [];       // baseline + admin-added, each tagged with a computed key
+    let statusMap = {};          // familyKey hash results: eventKey -> 'going' | 'not_decided' | 'not_going'
+    let statusesLoadedOk = false;
+    let canEdit = false;         // server-validated: true only for the admin key, never inferred client-side
+
+    const STATUS_LABELS = { going: 'Going', not_decided: 'Not decided', not_going: 'Not going' };
+
+    const feed = document.getElementById('feed');
+    const countLine = document.getElementById('count-line');
+    const sourceDisclosure = document.getElementById('source-disclosure');
+    const errorBanner = document.getElementById('error-banner');
+    const errorText = document.getElementById('error-text');
+    const keyStatus = document.getElementById('key-status');
+
+    function showError(message) {
+      errorText.textContent = message;
+      errorBanner.hidden = false;
+    }
+    function clearError() {
+      errorBanner.hidden = true;
+      errorText.textContent = '';
+    }
+    document.getElementById('error-dismiss').addEventListener('click', clearError);
+
+    function normalizeStr(s) { return String(s || '').trim(); }
+    function normKey(ev) {
+      const norm = (s) => normalizeStr(s).toLowerCase().replace(/\s+/g, ' ');
+      return `${ev.d}|${norm(ev.name)}|${norm(ev.venue)}`;
+    }
+
+    // Must stay byte-for-byte identical to the server-side dedupeKey
+    // canonicalization in api/family.js and api/tournaments.js so the
+    // same event always resolves to the same id.
+    async function computeFamilyKey(ev) {
+      const norm = (s) => normalizeStr(s).toLowerCase().replace(/\s+/g, ' ');
+      const input = `${ev.d}|${norm(ev.name)}|${norm(ev.venue)}`;
+      const bytes = new TextEncoder().encode(input);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function clubClass(c) {
+      const lc = String(c || '').toLowerCase();
+      if (lc === 'cmp') return 'club-cmp';
+      if (lc === 'ptc') return 'club-ptc';
+      return 'club-both';
+    }
+
+    function parseDateParts(d) {
+      const dt = new Date(d + 'T12:00:00');
+      return {
+        month: dt.toLocaleString('en-US', { month: 'short' }),
+        num: dt.getDate(),
+        weekday: dt.toLocaleString('en-US', { weekday: 'short' }),
+      };
+    }
+
+    async function fetchTournaments() {
+      try {
+        const resp = await fetch('/api/tournaments', { cache: 'no-store' });
+        if (!resp.ok) return { tournaments: [], degraded: true };
+        const data = await resp.json();
+        return {
+          tournaments: Array.isArray(data.tournaments) ? data.tournaments : [],
+          degraded: !!data.degraded,
+        };
+      } catch {
+        return { tournaments: [], degraded: true };
+      }
+    }
+
+    function mergeEvents(baseline, added) {
+      const events = [];
+      const seen = new Set();
+      baseline.forEach((item) => {
+        if (item.type !== 'event') return;
+        events.push(item);
+        seen.add(normKey(item));
+      });
+      added.forEach((ev) => {
+        if (!ev || ev.type !== 'event' || !ev.d || !ev.name || !ev.venue) return;
+        const key = normKey(ev);
+        if (seen.has(key)) return;
+        seen.add(key);
+        events.push(ev);
+      });
+      events.sort((a, b) => new Date(a.d + 'T00:00:00') - new Date(b.d + 'T00:00:00'));
+      return events;
+    }
+
+    async function loadEvents() {
+      const { tournaments: added, degraded } = await fetchTournaments();
+      const baseline = Array.isArray(EVENTS) ? EVENTS : [];
+      const events = mergeEvents(baseline, added);
+
+      const keys = await Promise.all(events.map((ev) => computeFamilyKey(ev)));
+      mergedEvents = events.map((ev, i) => ({ ev, key: keys[i] }));
+
+      if (degraded) {
+        sourceDisclosure.hidden = false;
+        sourceDisclosure.textContent = 'Live tournament source is unavailable right now — this list may be incomplete (showing the saved baseline schedule only).';
+      } else {
+        sourceDisclosure.hidden = true;
+      }
+    }
+
+    async function fetchFamilyStatuses() {
+      if (!familyKey) return { statuses: {}, canEdit: false, ok: false };
+      try {
+        const resp = await fetch('/api/family', {
+          method: 'GET',
+          headers: { 'x-family-key': familyKey },
+          cache: 'no-store',
+        });
+        if (resp.status === 403) {
+          showError('That access key was not recognized — attendance status cannot be shown or edited.');
+          return { statuses: {}, canEdit: false, ok: false };
+        }
+        if (!resp.ok) {
+          showError('Could not load attendance status right now. Showing defaults only — nothing here reflects a real "Going" unless confirmed.');
+          return { statuses: {}, canEdit: false, ok: false };
+        }
+        const data = await resp.json();
+        if (data.degraded) {
+          showError('Attendance status storage is unavailable right now. Showing "Not decided" defaults only — no status here is real until storage is back.');
+          return { statuses: data.statuses || {}, canEdit: !!data.canEdit, ok: false };
+        }
+        clearError();
+        return { statuses: data.statuses || {}, canEdit: !!data.canEdit, ok: true };
+      } catch {
+        showError('Network error loading attendance status. Showing defaults only.');
+        return { statuses: {}, canEdit: false, ok: false };
+      }
+    }
+
+    async function saveFamilyStatus(ev, status) {
+      const resp = await fetch('/api/family', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': familyKey },
+        body: JSON.stringify({ d: ev.d, name: ev.name, venue: ev.venue, status }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const err = new Error(data.error || 'Save failed');
+        err.status = resp.status;
+        throw err;
+      }
+      return data.status;
+    }
+
+    function buildCard(entry) {
+      const { ev, key } = entry;
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const top = document.createElement('div');
+      top.className = 'card-top';
+
+      const dp = parseDateParts(ev.d);
+      const dateBlock = document.createElement('div');
+      dateBlock.className = 'date-block';
+      const month = document.createElement('div'); month.className = 'month'; month.textContent = dp.month;
+      const dayNum = document.createElement('div'); dayNum.className = 'day-num'; dayNum.textContent = String(dp.num);
+      const weekday = document.createElement('div'); weekday.className = 'weekday'; weekday.textContent = dp.weekday;
+      dateBlock.append(month, dayNum, weekday);
+
+      const info = document.createElement('div');
+      info.className = 'card-info';
+      const nameEl = document.createElement('div');
+      nameEl.className = 'card-name';
+      nameEl.textContent = ev.name;
+
+      const venueEl = document.createElement('div');
+      venueEl.className = 'card-venue';
+      venueEl.textContent = ev.venue || '';
+
+      const tags = document.createElement('div');
+      tags.className = 'tags';
+      const clubChip = document.createElement('span');
+      clubChip.className = `chip ${clubClass(ev.club)}`;
+      clubChip.textContent = ev.club || '';
+      tags.appendChild(clubChip);
+
+      info.append(nameEl, venueEl, tags);
+      top.append(dateBlock, info);
+      card.appendChild(top);
+
+      const statusWrap = document.createElement('div');
+      statusWrap.className = 'family-status';
+
+      if (unlocked && statusesLoadedOk && !canEdit) {
+        const currentStatus = statusMap[key] || 'not_decided';
+        const label = document.createElement('label');
+        label.textContent = `Family status for ${ev.name} on ${ev.d}`;
+        const readout = document.createElement('p');
+        readout.className = `family-readout ${currentStatus}`;
+        readout.textContent = STATUS_LABELS[currentStatus];
+        statusWrap.appendChild(label);
+        statusWrap.appendChild(readout);
+      } else if (unlocked && statusesLoadedOk) {
+        const labelId = `family-status-label-${key}`;
+        const selectId = `family-status-select-${key}`;
+        const label = document.createElement('label');
+        label.id = labelId;
+        label.setAttribute('for', selectId);
+        label.textContent = `Family status for ${ev.name} on ${ev.d}`;
+
+        const select = document.createElement('select');
+        select.id = selectId;
+        const currentStatus = statusMap[key] || 'not_decided';
+        select.className = currentStatus;
+        ['going', 'not_decided', 'not_going'].forEach((val) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = STATUS_LABELS[val];
+          if (val === currentStatus) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        const savingLine = document.createElement('p');
+        savingLine.className = 'family-saving';
+        savingLine.setAttribute('role', 'status');
+        savingLine.setAttribute('aria-live', 'polite');
+
+        select.addEventListener('change', async () => {
+          const prevValue = currentStatus;
+          const newValue = select.value;
+          savingLine.textContent = 'Saving…';
+          select.disabled = true;
+          try {
+            await saveFamilyStatus(ev, newValue);
+            // Read-back refresh: re-fetch from the server rather than trusting
+            // the optimistic local update, so the UI always reflects storage.
+            const result = await fetchFamilyStatuses();
+            if (result.ok) {
+              statusMap = result.statuses;
+              statusesLoadedOk = true;
+              canEdit = result.canEdit;
+              clearError();
+              savingLine.textContent = 'Saved.';
+            } else {
+              savingLine.textContent = '';
+            }
+            render();
+          } catch (err) {
+            select.value = prevValue;
+            select.disabled = false;
+            select.className = prevValue;
+            savingLine.textContent = '';
+            if (err.status === 403) {
+              showError('This key is view-only — changes require Paul\'s admin key.');
+            } else {
+              showError('Could not save that change. Please try again.');
+            }
+          }
+        });
+
+        statusWrap.appendChild(label);
+        statusWrap.appendChild(select);
+        statusWrap.appendChild(savingLine);
+      } else if (unlocked) {
+        const note = document.createElement('p');
+        note.className = 'family-locked';
+        note.textContent = '⚠️ Attendance status unavailable right now.';
+        statusWrap.appendChild(note);
+      } else {
+        const note = document.createElement('p');
+        note.className = 'family-locked';
+        note.textContent = '🔒 Enter the access key above to view family attendance status.';
+        statusWrap.appendChild(note);
+      }
+
+      card.appendChild(statusWrap);
+      return card;
+    }
+
+    function render() {
+      feed.innerHTML = '';
+
+      let visible = mergedEvents;
+      if (currentFilter === 'going') {
+        if (unlocked && statusesLoadedOk) {
+          visible = mergedEvents.filter((entry) => (statusMap[entry.key] || 'not_decided') === 'going');
+        } else {
+          visible = [];
+        }
+      }
+
+      if (currentFilter === 'going' && (!unlocked || !statusesLoadedOk)) {
+        countLine.textContent = 'Unlock attendance status to use the Going-only filter.';
+      } else {
+        countLine.textContent = `${visible.length} of ${mergedEvents.length} tournaments shown`;
+      }
+
+      if (!visible.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        empty.textContent = mergedEvents.length ? 'No tournaments match this filter.' : 'No tournaments loaded.';
+        feed.appendChild(empty);
+        return;
+      }
+
+      visible.forEach((entry) => feed.appendChild(buildCard(entry)));
+    }
+
+    document.querySelectorAll('input[name="filter"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          currentFilter = e.target.value;
+          render();
+        }
+      });
+    });
+
+    const keyForm = document.getElementById('key-form');
+    keyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('family-key-input');
+      familyKey = input.value;
+      input.value = '';
+      keyStatus.textContent = 'Checking key…';
+      keyStatus.className = 'status-line';
+
+      const result = await fetchFamilyStatuses();
+      if (result.ok) {
+        unlocked = true;
+        statusesLoadedOk = true;
+        statusMap = result.statuses;
+        canEdit = result.canEdit;
+        keyStatus.textContent = canEdit
+          ? 'Unlocked — attendance status loaded. You can edit.'
+          : 'Unlocked — attendance status loaded. View only.';
+        keyStatus.className = 'status-line unlocked';
+      } else if (familyKey) {
+        unlocked = false;
+        statusesLoadedOk = false;
+        statusMap = {};
+        canEdit = false;
+        keyStatus.textContent = 'Locked — key not accepted or status unavailable.';
+        keyStatus.className = 'status-line locked';
+      }
+      render();
+    });
+
+    async function init() {
+      await loadEvents();
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
