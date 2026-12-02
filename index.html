@@ -15,10 +15,8 @@
       --muted: #6b7280;
       --accent: #1a3a5c;
       --accent-light: #e8f0f9;
-      --planned-bg: #dcfce7;
-      --planned-fg: #166534;
-      --tentative-bg: #fef9c3;
-      --tentative-fg: #854d0e;
+      --family: #15803d;
+      --family-light: #e7f5ec;
       --cmp: #1d4ed8;
       --cmp-bg: #eff6ff;
       --ptc: #15803d;
@@ -55,6 +53,23 @@
     .header-inner { max-width: 540px; margin: 0 auto; }
     header h1 { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
     header p  { font-size: 13px; color: rgba(255,255,255,.75); margin-top: 2px; }
+
+    /* ── Family attendance link ── */
+    .family-link-bar {
+      max-width: 540px; margin: 0 auto; padding: 14px 12px 0;
+    }
+    .family-link {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--family-light); color: var(--family) !important;
+      border: 1.5px solid var(--family);
+      border-radius: var(--radius); padding: 13px 16px;
+      font-size: 14.5px; font-weight: 700; text-decoration: none;
+      letter-spacing: .01em;
+    }
+    .family-link:hover { background: #d6f0de; }
+    .family-link:focus-visible {
+      outline: 3px solid var(--family); outline-offset: 2px;
+    }
 
     /* ── Feed ── */
     .feed { max-width: 540px; margin: 0 auto; padding: 16px 12px 40px; }
@@ -128,8 +143,6 @@
       text-transform: uppercase; letter-spacing: .05em;
       border-radius: 20px; padding: 2px 8px;
     }
-    .chip.planned    { background: var(--planned-bg);  color: var(--planned-fg); }
-    .chip.tentative  { background: var(--tentative-bg); color: var(--tentative-fg); }
     .chip.club-cmp   { background: var(--cmp-bg);   color: var(--cmp); }
     .chip.club-ptc   { background: var(--ptc-bg);   color: var(--ptc); }
     .chip.club-both  { background: var(--both-bg);  color: var(--both); }
@@ -170,6 +183,49 @@
     .gcal-btn:active { transform: translateY(0); }
     .gcal-btn svg { flex-shrink: 0; }
 
+    /* ── Past section / offline note ── */
+    .past-section {
+      margin-top: 18px;
+    }
+    .past-section summary {
+      cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted);
+      padding: 8px 4px; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .offline-note {
+      text-align: center; font-size: 12.5px; color: var(--muted);
+      padding: 10px 4px; margin-top: 8px;
+    }
+
+    /* ── Admin panel ── */
+    .admin-panel {
+      max-width: 540px; margin: 24px auto 0; padding: 0 12px;
+    }
+    .admin-panel summary {
+      cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted);
+      padding: 10px 4px;
+    }
+    .admin-panel form {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px; display: flex;
+      flex-direction: column; gap: 10px;
+    }
+    .admin-panel label {
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 12.5px; color: var(--muted); font-weight: 600;
+    }
+    .admin-panel input, .admin-panel select {
+      font-size: 14px; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-family: inherit; color: var(--text);
+    }
+    .admin-panel button {
+      margin-top: 4px; background: var(--accent); color: #fff; border: none;
+      border-radius: 9px; padding: 10px 16px; font-size: 14px; font-weight: 600;
+      cursor: pointer;
+    }
+    .admin-panel #admin-msg {
+      font-size: 12.5px; color: var(--muted); min-height: 1em;
+    }
+
     /* ── Footer ── */
     footer {
       text-align: center; padding: 0 20px 32px;
@@ -187,10 +243,52 @@
     </div>
   </header>
 
+  <nav class="family-link-bar" aria-label="Family attendance">
+    <a class="family-link" href="/family">
+      <span aria-hidden="true">👨‍👩‍👧</span>
+      <span>Family Attendance — see who's going</span>
+    </a>
+  </nav>
+
   <main class="feed" id="feed"></main>
 
+  <details class="admin-panel">
+    <summary>Admin: Add Tournament</summary>
+    <form id="admin-form" autocomplete="off">
+      <label>Date
+        <input type="date" id="f-date" required>
+      </label>
+      <label>Tournament Name
+        <input type="text" id="f-name" maxlength="200" required>
+      </label>
+      <label>Club
+        <select id="f-club" required>
+          <option value="">Select…</option>
+          <option value="CMP">CMP</option>
+          <option value="PTC">PTC</option>
+          <option value="Both">Both</option>
+        </select>
+      </label>
+      <label>Venue
+        <input type="text" id="f-venue" maxlength="200" required>
+      </label>
+      <label>Address (optional)
+        <input type="text" id="f-addr" maxlength="300">
+      </label>
+      <label>Admin Secret
+        <input type="password" id="f-secret" autocomplete="off" required>
+      </label>
+      <button type="submit">Add Tournament</button>
+      <p id="admin-msg" role="status"></p>
+    </form>
+  </details>
+
   <footer>
-    <p><strong>Planned</strong> = confirmed &nbsp;&middot;&nbsp; <strong>Tentative</strong> = likely, details coming</p>
+    <p>This is the public tournament schedule for CMP and PTC. It shows every known date, venue,
+      and club — not who in any family is attending.</p>
+    <p>Family attendance is tracked separately on the <a href="/family">Family Attendance</a>
+      page, which uses role-based access so that attendance details are only visible to family
+      members who are signed in.</p>
     <p>Start times are posted 2–3 days before each tournament. I'll text you.</p>
   </footer>
 
@@ -199,10 +297,6 @@
     const feed = document.getElementById('feed');
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-
-    // Find next upcoming event
-    const upcoming = EVENTS.filter(e => e.type === 'event' && new Date(e.d) >= today);
-    const nextDate = upcoming.length ? upcoming[0].d : null;
 
     function clubClass(c) {
       if (!c) return '';
@@ -213,70 +307,290 @@
     }
 
     function parseDateParts(d) {
-      // "2026-12-05" → {month:"Dec", num:"5", weekday:"Saturday"}
+      // "2026-12-05" → {month:"Dec", num:5, weekday:"Sat"}
       const dt = new Date(d + 'T12:00:00'); // avoid timezone shift
       return {
-        month: dt.toLocaleString('en-US', {month:'short'}),
+        month: dt.toLocaleString('en-US', { month: 'short' }),
         num: dt.getDate(),
-        weekday: dt.toLocaleString('en-US', {weekday:'short'}),
+        weekday: dt.toLocaleString('en-US', { weekday: 'short' }),
       };
     }
 
-    // Location pin SVG
+    // Trusted, static constants only — never used with untrusted data.
     const PIN = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
-
-    // Google Calendar icon
     const GCAL_ICON = `<svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" fill="none" stroke="white" stroke-width="2"/><line x1="16" y1="2" x2="16" y2="6" stroke="white" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="2" x2="8" y2="6" stroke="white" stroke-width="2" stroke-linecap="round"/><line x1="3" y1="10" x2="21" y2="10" stroke="white" stroke-width="2"/></svg>`;
 
-    EVENTS.forEach(item => {
-      if (item.type === 'break') {
-        const div = document.createElement('div');
-        div.className = 'break-row';
-        div.innerHTML = `<span class="break-label">${item.label} &mdash; ${item.text}</span>`;
-        feed.appendChild(div);
-        return;
-      }
+    function buildMapsUrl(addr) {
+      if (!addr) return ''; // no directions for an unknown location
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+    }
 
-      const evDate = new Date(item.d + 'T12:00:00');
-      const isPast = evDate < today;
-      const isNext = item.d === nextDate;
-      const dp = parseDateParts(item.d);
+    function buildGcalUrl(item) {
+      const startDate = new Date(item.d + 'T00:00:00');
+      const endDate = new Date(startDate);
+      endDate.setDate(endDate.getDate() + 1);
+      const fmt = (dt) => dt.toISOString().slice(0, 10).replace(/-/g, '');
 
+      const detailLines = [`Club: ${item.club}`];
+      if (item.note) detailLines.push(item.note);
+      const mapsUrl = buildMapsUrl(item.addr);
+      if (mapsUrl) detailLines.push(`Directions: ${mapsUrl}`);
+
+      const location = item.addr ? `${item.venue}, ${item.addr}` : item.venue;
+
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `Wrestling: ${item.name}`,
+        dates: `${fmt(startDate)}/${fmt(endDate)}`,
+        location,
+        details: detailLines.join('\n'),
+        sf: 'true',
+        output: 'xml',
+      });
+      return `https://calendar.google.com/calendar/r/eventedit?${params.toString()}`;
+    }
+
+    function buildCard(item, isPast, isNext) {
       const card = document.createElement('div');
       card.className = 'card' + (isPast ? ' past' : '') + (isNext ? ' next' : '');
 
-      const noteHtml = item.note
-        ? `<div class="note">${item.note}</div>`
-        : '';
+      if (isNext) {
+        const badge = document.createElement('div');
+        badge.className = 'next-badge';
+        badge.textContent = 'Next Tournament';
+        card.appendChild(badge);
+      }
 
-      card.innerHTML = `
-        ${isNext ? '<div class="next-badge">Next Tournament</div>' : ''}
-        <div class="card-top">
-          <div class="date-block">
-            <div class="month">${dp.month}</div>
-            <div class="day-num">${dp.num}</div>
-            <div class="weekday">${dp.weekday}</div>
-          </div>
-          <div class="card-info">
-            <div class="card-name">${item.name}</div>
-            <div class="tags">
-              <span class="chip ${item.status}">${item.status === 'planned' ? 'Confirmed' : 'Tentative'}</span>
-              <span class="chip ${clubClass(item.club)}">${item.club}</span>
-            </div>
-          </div>
-        </div>
-        <div class="venue-row">
-          ${PIN}
-          <div>
-            <span class="venue-name">${item.venue}</span><br>
-            <a href="${item.maps}" target="_blank" rel="noopener">${item.addr}</a>
-          </div>
-        </div>
-        ${noteHtml}
-        ${!isPast ? `<a class="gcal-btn" href="${item.gcal}" target="_blank" rel="noopener">${GCAL_ICON} Add to Google Calendar</a>` : ''}
-      `;
+      const top = document.createElement('div');
+      top.className = 'card-top';
 
-      feed.appendChild(card);
+      const dp = parseDateParts(item.d);
+      const dateBlock = document.createElement('div');
+      dateBlock.className = 'date-block';
+      const month = document.createElement('div'); month.className = 'month'; month.textContent = dp.month;
+      const dayNum = document.createElement('div'); dayNum.className = 'day-num'; dayNum.textContent = String(dp.num);
+      const weekday = document.createElement('div'); weekday.className = 'weekday'; weekday.textContent = dp.weekday;
+      dateBlock.append(month, dayNum, weekday);
+
+      const info = document.createElement('div');
+      info.className = 'card-info';
+      const nameEl = document.createElement('div');
+      nameEl.className = 'card-name';
+      nameEl.textContent = item.name;
+
+      const tags = document.createElement('div');
+      tags.className = 'tags';
+      const clubChip = document.createElement('span');
+      clubChip.className = `chip ${clubClass(item.club)}`;
+      clubChip.textContent = item.club;
+      tags.append(clubChip);
+
+      info.append(nameEl, tags);
+      top.append(dateBlock, info);
+      card.appendChild(top);
+
+      if (item.venue) {
+        const venueRow = document.createElement('div');
+        venueRow.className = 'venue-row';
+        const pinWrap = document.createElement('span');
+        pinWrap.innerHTML = PIN;
+        venueRow.appendChild(pinWrap);
+
+        const textWrap = document.createElement('div');
+        const venueName = document.createElement('span');
+        venueName.className = 'venue-name';
+        venueName.textContent = item.venue;
+        textWrap.appendChild(venueName);
+
+        if (item.addr) {
+          textWrap.appendChild(document.createElement('br'));
+          const mapsUrl = buildMapsUrl(item.addr);
+          if (mapsUrl) {
+            const link = document.createElement('a');
+            link.href = mapsUrl;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = item.addr;
+            textWrap.appendChild(link);
+          } else {
+            textWrap.appendChild(document.createTextNode(item.addr));
+          }
+        }
+        venueRow.appendChild(textWrap);
+        card.appendChild(venueRow);
+      }
+
+      if (item.note) {
+        const note = document.createElement('div');
+        note.className = 'note';
+        note.textContent = item.note;
+        card.appendChild(note);
+      }
+
+      if (!isPast) {
+        const gcalBtn = document.createElement('a');
+        gcalBtn.className = 'gcal-btn';
+        gcalBtn.href = buildGcalUrl(item);
+        gcalBtn.target = '_blank';
+        gcalBtn.rel = 'noopener';
+        const iconSpan = document.createElement('span');
+        iconSpan.innerHTML = GCAL_ICON;
+        gcalBtn.appendChild(iconSpan);
+        gcalBtn.appendChild(document.createTextNode(' Add to Google Calendar'));
+        card.appendChild(gcalBtn);
+      }
+
+      return card;
+    }
+
+    function renderRowNode(row, isPast, isNext) {
+      if (row.item.type === 'break') {
+        const div = document.createElement('div');
+        div.className = 'break-row';
+        const span = document.createElement('span');
+        span.className = 'break-label';
+        span.textContent = `${row.item.label} — ${row.item.text}`;
+        div.appendChild(span);
+        return div;
+      }
+      return buildCard(row.item, isPast, isNext);
+    }
+
+    function normKey(ev) {
+      const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return `${ev.d}|${norm(ev.name)}|${norm(ev.venue)}`;
+    }
+
+    // Combines baseline events/breaks with admin-added events (deduped) into
+    // one chronologically sortable list of rows. Breaks (which have no date
+    // of their own) sort immediately before the next baseline event.
+    function buildRows(baseline, adminEvents) {
+      const rows = [];
+
+      baseline.forEach((item) => {
+        if (item.type === 'event') {
+          rows.push({ item, sortDate: new Date(item.d + 'T00:00:00') });
+        }
+      });
+
+      const existingKeys = new Set(rows.map((r) => normKey(r.item)));
+      adminEvents.forEach((ev) => {
+        if (!ev || ev.type !== 'event' || !ev.d || !ev.name || !ev.venue) return;
+        const key = normKey(ev);
+        if (existingKeys.has(key)) return;
+        existingKeys.add(key);
+        rows.push({ item: ev, sortDate: new Date(ev.d + 'T00:00:00') });
+      });
+
+      baseline.forEach((item, idx) => {
+        if (item.type !== 'break') return;
+        let nextEventDate = null;
+        for (let j = idx + 1; j < baseline.length; j++) {
+          if (baseline[j].type === 'event') { nextEventDate = baseline[j].d; break; }
+        }
+        const sortDate = nextEventDate
+          ? new Date(new Date(nextEventDate + 'T00:00:00').getTime() - 1)
+          : new Date(8640000000000000);
+        rows.push({ item, sortDate });
+      });
+
+      rows.sort((a, b) => a.sortDate - b.sortDate);
+      return rows;
+    }
+
+    async function fetchAdminTournaments() {
+      try {
+        const resp = await fetch('/api/tournaments', { cache: 'no-store' });
+        if (!resp.ok) return { tournaments: [], degraded: true };
+        const data = await resp.json();
+        return {
+          tournaments: Array.isArray(data.tournaments) ? data.tournaments : [],
+          degraded: !!data.degraded,
+        };
+      } catch {
+        // API outage: retain the baseline schedule, no fake data.
+        return { tournaments: [], degraded: true };
+      }
+    }
+
+    async function loadAndRender() {
+      feed.innerHTML = '';
+
+      const { tournaments: adminEvents, degraded } = await fetchAdminTournaments();
+      const rows = buildRows(EVENTS, adminEvents);
+      const todayTs = today.getTime();
+
+      const upcomingRows = rows.filter((r) => r.sortDate.getTime() >= todayTs);
+      const pastRows = rows.filter((r) => r.sortDate.getTime() < todayTs);
+
+      const upcomingEventDates = upcomingRows
+        .filter((r) => r.item.type === 'event')
+        .map((r) => r.item.d)
+        .sort();
+      const nextDate = upcomingEventDates.length ? upcomingEventDates[0] : null;
+
+      upcomingRows.forEach((row) => {
+        const isNext = row.item.type === 'event' && row.item.d === nextDate;
+        feed.appendChild(renderRowNode(row, false, isNext));
+      });
+
+      if (pastRows.length) {
+        const details = document.createElement('details');
+        details.className = 'past-section';
+        const summary = document.createElement('summary');
+        const count = pastRows.filter((r) => r.item.type === 'event').length;
+        summary.textContent = `Past Events (${count})`;
+        details.appendChild(summary);
+        pastRows.forEach((row) => details.appendChild(renderRowNode(row, true, false)));
+        feed.appendChild(details);
+      }
+
+      if (degraded) {
+        const note = document.createElement('p');
+        note.className = 'offline-note';
+        note.textContent = 'Live updates unavailable right now — showing saved schedule.';
+        feed.appendChild(note);
+      }
+    }
+
+    loadAndRender();
+
+    const adminForm = document.getElementById('admin-form');
+    const adminMsg = document.getElementById('admin-msg');
+    adminForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      adminMsg.textContent = 'Saving…';
+
+      const secretInput = document.getElementById('f-secret');
+      const secret = secretInput.value;
+      const payload = {
+        d: document.getElementById('f-date').value,
+        name: document.getElementById('f-name').value.trim(),
+        club: document.getElementById('f-club').value,
+        venue: document.getElementById('f-venue').value.trim(),
+        addr: document.getElementById('f-addr').value.trim(),
+      };
+
+      try {
+        const resp = await fetch('/api/tournaments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': secret },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          adminMsg.textContent = data.error ? `Error: ${data.error}` : 'Failed to save tournament.';
+          return;
+        }
+        adminMsg.textContent = 'Saved! Refreshing schedule…';
+        adminForm.reset();
+        await loadAndRender();
+      } catch {
+        adminMsg.textContent = 'Network error — tournament was not saved.';
+      } finally {
+        // Ephemeral secret: never persisted beyond this request.
+        secretInput.value = '';
+      }
     });
   </script>
 </body>
